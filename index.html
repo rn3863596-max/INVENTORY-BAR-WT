@@ -44,8 +44,12 @@
     }
     html, body { max-width: 100%; overflow-x: hidden; }
     .nav-btn { min-height: 36px; }
-    @media (max-width: 640px) {
-      table th, table td { padding-left: 0.625rem !important; padding-right: 0.625rem !important; font-size: 0.75rem; }
+    @media (max-width: 768px) {
+      table th, table td {
+        padding: 0.5rem 0.45rem !important;
+        font-size: 0.75rem;
+      }
+      th:first-child, td:first-child { white-space: nowrap; }
     }
   </style>
 </head>
@@ -104,7 +108,7 @@
   </header>
 
   <!-- Main Content -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-4 sm:space-y-6">
 
     <!-- TAB 1: DASHBOARD -->
     <section id="view-dashboard" class="tab-view space-y-6">
@@ -232,15 +236,15 @@
           <table class="w-full text-sm text-left">
             <thead class="bg-slate-50 border-b border-slate-200 text-slate-600 text-xs uppercase">
               <tr>
-                <th class="py-3 px-4">SKU</th>
-                <th class="py-3 px-4">Nama Barang</th>
-                <th class="py-3 px-4">Kategori</th>
-                <th class="py-3 px-4">Lokasi</th>
+                <th class="py-2.5 px-2.5 sm:px-3.5">SKU</th>
+                <th class="py-2.5 px-2.5 sm:px-3.5">Nama Barang</th>
+                <th class="py-2.5 px-2.5 sm:px-3.5">Kategori</th>
+                <th class="py-2.5 px-2.5 sm:px-3.5">Lokasi</th>
                 <th class="py-3 px-4 text-right">Masuk</th>
                 <th class="py-3 px-4 text-right">Keluar</th>
                 <th class="py-3 px-4 text-right">Stok</th>
                 <th class="py-3 px-4 text-right">Min. Stok</th>
-                <th class="py-3 px-4">Status</th>
+                <th class="py-2.5 px-2.5 sm:px-3.5">Status</th>
                 <th class="py-3 px-4 text-right">Aksi</th>
               </tr>
             </thead>
@@ -252,16 +256,16 @@
 
     <!-- TAB 3: BARANG MASUK / KELUAR -->
     <section id="view-movements" class="tab-view hidden space-y-4">
-      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div class="flex flex-1 flex-col sm:flex-row gap-2.5">
-          <input id="movement-search" type="text" placeholder="Cari barang atau catatan..." class="flex-1 px-3 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600" />
-          <select id="movement-type-filter" class="px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-600">
+      <div class="bg-white rounded-2xl border border-slate-200 p-3.5 sm:p-5 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-3 overflow-hidden">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 flex-1 min-w-0">
+          <input id="movement-search" type="text" placeholder="Cari barang atau catatan..." class="w-full min-w-0 px-3 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600" />
+          <select id="movement-type-filter" class="w-full min-w-0 px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-600">
             <option value="ALL">Semua Mutasi</option>
             <option value="IN">Barang Masuk</option>
             <option value="OUT">Barang Keluar</option>
           </select>
-          <input id="mov-date-from" type="date" aria-label="Dari tanggal" class="px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white" />
-          <input id="mov-date-to" type="date" aria-label="Sampai tanggal" class="px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white" />
+          <input id="mov-date-from" type="date" aria-label="Dari tanggal" class="w-full min-w-0 px-2.5 py-2 rounded-lg border border-slate-300 text-xs sm:text-sm bg-white" />
+          <input id="mov-date-to" type="date" aria-label="Sampai tanggal" class="w-full min-w-0 px-2.5 py-2 rounded-lg border border-slate-300 text-xs sm:text-sm bg-white" />
         </div>
         <div class="flex gap-2">
           <button id="btn-open-in-2" class="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium flex items-center gap-1.5">
@@ -278,11 +282,11 @@
           <table class="w-full text-sm text-left">
             <thead class="bg-slate-50 border-b border-slate-200 text-slate-600 text-xs uppercase">
               <tr>
-                <th class="py-3 px-4">Tanggal</th>
-                <th class="py-3 px-4">Tipe</th>
-                <th class="py-3 px-4">SKU &amp; Barang</th>
+                <th class="py-2.5 px-2.5 sm:px-3.5">Tanggal</th>
+                <th class="py-2.5 px-2.5 sm:px-3.5">Tipe</th>
+                <th class="py-2.5 px-2.5 sm:px-3.5">SKU &amp; Barang</th>
                 <th class="py-3 px-4 text-right">Qty</th>
-                <th class="py-3 px-4">Catatan</th>
+                <th class="py-2.5 px-2.5 sm:px-3.5">Catatan</th>
               </tr>
             </thead>
             <tbody id="movements-table-body" class="divide-y divide-slate-100"></tbody>
@@ -293,16 +297,20 @@
 
     <!-- TAB: STOK OPNAME -->
     <section id="view-opname" class="tab-view hidden space-y-4">
-      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-          <h2 class="text-lg font-semibold text-slate-900">Stok Opname Gudang Bar</h2>
-          <p class="text-xs text-slate-500">Masukkan stok fisik aktual per barang, lihat selisih, lalu terapkan ke stok sistem.</p>
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-lg font-semibold text-slate-900">Stok Opname Gudang Bar</h2>
+            <p class="text-xs text-slate-500">Masukkan stok fisik aktual per barang, lihat selisih, lalu terapkan ke stok sistem.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-opname-fill-system" class="px-3 py-2 rounded-lg border border-slate-300 hover:bg-slate-50 text-xs font-medium text-slate-700 whitespace-nowrap">Samakan dgn Sistem</button>
+            <button id="btn-opname-apply-all" class="px-4 py-2 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-sm font-medium whitespace-nowrap">Terapkan Semua Selisih</button>
+          </div>
         </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <input id="opname-search" type="text" placeholder="Cari SKU / nama barang..." class="px-3 py-2 rounded-lg border border-slate-300 text-sm" />
-          <input id="opname-date" type="date" class="px-3 py-2 rounded-lg border border-slate-300 text-sm" />
-          <button id="btn-opname-fill-system" class="px-3 py-2 rounded-lg border border-slate-300 hover:bg-slate-50 text-xs font-medium text-slate-700">Samakan dgn Sistem</button>
-          <button id="btn-opname-apply-all" class="px-4 py-2 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-sm font-medium">Terapkan Semua Selisih</button>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <input id="opname-search" type="text" placeholder="Cari SKU / nama barang..." class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+          <input id="opname-date" type="date" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
         </div>
       </div>
 
@@ -311,8 +319,8 @@
           <table class="w-full text-sm text-left">
             <thead class="bg-slate-50 border-b border-slate-200 text-slate-600 text-xs uppercase">
               <tr>
-                <th class="py-3 px-4">SKU</th>
-                <th class="py-3 px-4">Nama Barang</th>
+                <th class="py-2.5 px-2.5 sm:px-3.5">SKU</th>
+                <th class="py-2.5 px-2.5 sm:px-3.5">Nama Barang</th>
                 <th class="py-3 px-4 text-right">Stok Sistem</th>
                 <th class="py-3 px-4 text-right">Stok Fisik</th>
                 <th class="py-3 px-4 text-right">Selisih</th>
@@ -2924,12 +2932,12 @@
             const tot = totalsByItem[it.id] || { IN: 0, OUT: 0 };
             return `
               <tr class="hover:bg-slate-50">
-                <td class="py-3 px-4 font-mono text-xs font-semibold text-slate-700">${escapeHtml(it.sku)}</td>
+                <td class="py-2.5 px-2.5 sm:px-3.5 font-mono text-xs font-semibold text-slate-700 whitespace-nowrap">${escapeHtml(it.sku)}</td>
                 <td class="py-3 px-4 font-medium text-slate-900">${escapeHtml(it.name)}</td>
                 <td class="py-3 px-4 text-slate-600">${escapeHtml(it.category)}</td>
                 <td class="py-3 px-4 text-slate-500">${escapeHtml(it.location || '-')}</td>
-                <td class="py-3 px-4 text-right font-semibold text-emerald-700 tabular-nums">+${tot.IN}</td>
-                <td class="py-3 px-4 text-right font-semibold text-amber-700 tabular-nums">-${tot.OUT}</td>
+                <td class="py-2.5 px-2.5 sm:px-3.5 text-right font-semibold text-emerald-700 tabular-nums whitespace-nowrap">+${tot.IN}</td>
+                <td class="py-2.5 px-2.5 sm:px-3.5 text-right font-semibold text-amber-700 tabular-nums whitespace-nowrap">-${tot.OUT}</td>
                 <td class="py-3 px-4 text-right tabular-nums">
                   <div class="font-bold text-slate-900">${it.stock} <span class="font-normal text-xs text-slate-500">${escapeHtml(it.unit)}</span></div>
                   <div class="w-20 ml-auto h-1.5 rounded-full bg-slate-100 overflow-hidden mt-1">
@@ -2937,7 +2945,7 @@
                   </div>
                 </td>
                 <td class="py-3 px-4 text-right text-slate-500 tabular-nums">${it.minStock}</td>
-                <td class="py-3 px-4"><span class="px-2 py-0.5 rounded-full text-xs font-semibold ${st.cls}">${st.label}</span></td>
+                <td class="py-2.5 px-2.5 sm:px-3.5"><span class="px-2 py-0.5 rounded-full text-xs font-semibold ${st.cls}">${st.label}</span></td>
                 <td class="py-3 px-4 text-right whitespace-nowrap space-x-1">
                   <button data-action="in" data-id="${it.id}" class="px-2 py-1 rounded bg-emerald-50 text-emerald-700 hover:bg-emerald-100 text-xs font-medium">+Masuk</button>
                   <button data-action="out" data-id="${it.id}" class="px-2 py-1 rounded bg-amber-50 text-amber-800 hover:bg-amber-100 text-xs font-medium">-Keluar</button>
@@ -2980,8 +2988,8 @@
                     ${isIn ? 'Masuk' : 'Keluar'}
                   </span>
                 </td>
-                <td class="py-3 px-4"><span class="font-mono text-xs text-slate-500 mr-1.5">${escapeHtml(it ? it.sku : '-')}</span><span class="font-medium text-slate-900">${escapeHtml(it ? it.name : 'Barang dihapus')}</span></td>
-                <td class="py-3 px-4 text-right font-semibold tabular-nums ${isIn ? 'text-emerald-700' : 'text-amber-700'}">${isIn ? '+' : '-'}${m.qty} ${escapeHtml(it ? it.unit : '')}</td>
+                <td class="py-2.5 px-2.5 sm:px-3.5"><span class="font-mono text-xs text-slate-500 mr-1.5">${escapeHtml(it ? it.sku : '-')}</span><span class="font-medium text-slate-900">${escapeHtml(it ? it.name : 'Barang dihapus')}</span></td>
+                <td class="py-2.5 px-2.5 sm:px-3.5 text-right font-semibold whitespace-nowrap tabular-nums ${isIn ? 'text-emerald-700' : 'text-amber-700'}">${isIn ? '+' : '-'}${m.qty} ${escapeHtml(it ? it.unit : '')}</td>
                 <td class="py-3 px-4 text-slate-500">${escapeHtml(m.notes || '-')}</td>
               </tr>
             `;
@@ -3036,15 +3044,15 @@
         const diffCls = diff > 0 ? 'text-emerald-700' : diff < 0 ? 'text-rose-700' : 'text-slate-500';
         return `
           <tr class="hover:bg-slate-50">
-            <td class="py-3 px-4 font-mono text-xs">${escapeHtml(it.sku)}</td>
+            <td class="py-2.5 px-2.5 sm:px-3.5 font-mono text-xs whitespace-nowrap">${escapeHtml(it.sku)}</td>
             <td class="py-3 px-4 font-medium text-slate-900">${escapeHtml(it.name)}</td>
-            <td class="py-3 px-4 text-right tabular-nums">${it.stock} ${escapeHtml(it.unit)}</td>
+            <td class="py-2.5 px-2.5 sm:px-3.5 text-right whitespace-nowrap tabular-nums">${it.stock} ${escapeHtml(it.unit)}</td>
             <td class="py-3 px-4 text-right">
-              <input data-opname-id="${it.id}" type="number" min="0" value="${phys}" class="w-24 px-2.5 py-1 rounded-lg border border-slate-300 text-right text-sm tabular-nums" />
+              <input data-opname-id="${it.id}" type="number" min="0" value="${phys}" class="w-16 sm:w-24 px-2 py-1 rounded-lg border border-slate-300 text-right text-xs sm:text-sm tabular-nums" />
             </td>
-            <td class="py-3 px-4 text-right font-semibold tabular-nums ${diffCls}">${diff > 0 ? '+' : ''}${diff}</td>
-            <td class="py-3 px-4 text-right">
-              <button data-opname-apply="${it.id}" class="px-3 py-1 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-xs font-medium">Update</button>
+            <td class="py-2.5 px-2.5 sm:px-3.5 text-right font-semibold whitespace-nowrap tabular-nums ${diffCls}">${diff > 0 ? '+' : ''}${diff}</td>
+            <td class="py-2.5 px-2.5 sm:px-3.5 text-right whitespace-nowrap">
+              <button data-opname-apply="${it.id}" class="px-2.5 py-1 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-xs font-medium">Update</button>
             </td>
           </tr>
         `;
@@ -3350,7 +3358,116 @@
       openPrintablePdfReport();
       showToast('Membuka laporan PDF siap simpan.');
     });
-    document.getElementById('btn-print').addEventListener('click', () => window.print());
+    function openDecemberPrintReport() {
+      const win = window.open('', '_blank');
+      if (!win) {
+        window.print();
+        return;
+      }
+      const prefix = '2026-12-';
+      const decMovs = [...state.movements]
+        .filter(m => String(m.date || '').startsWith(prefix))
+        .sort((a, b) => String(a.date).localeCompare(String(b.date)));
+
+      const totalSku = state.items.length;
+      const totalUnits = state.items.reduce((s, i) => s + Number(i.stock || 0), 0);
+      const decIn = decMovs.filter(m => m.type === 'IN').reduce((s, m) => s + Number(m.qty || 0), 0);
+      const decOut = decMovs.filter(m => m.type === 'OUT').reduce((s, m) => s + Number(m.qty || 0), 0);
+
+      const movByItem = {};
+      decMovs.forEach(m => {
+        if (!movByItem[m.itemId]) movByItem[m.itemId] = { IN: 0, OUT: 0 };
+        movByItem[m.itemId][m.type] += Number(m.qty || 0);
+      });
+
+      const stockRows = state.items.map((i, idx) => {
+        const st = getStockStatus(i);
+        const mv = movByItem[i.id] || { IN: 0, OUT: 0 };
+        return `<tr>
+          <td>${idx + 1}</td>
+          <td>${escapeHtml(i.sku)}</td>
+          <td>${escapeHtml(i.name)}</td>
+          <td>${escapeHtml(i.category)}</td>
+          <td style="text-align:right;color:#047857;font-weight:600">+${mv.IN}</td>
+          <td style="text-align:right;color:#b45309;font-weight:600">-${mv.OUT}</td>
+          <td style="text-align:right;font-weight:700">${i.stock} ${escapeHtml(i.unit)}</td>
+          <td>${escapeHtml(st.label)}</td>
+        </tr>`;
+      }).join('');
+
+      const movRows = decMovs.map(m => {
+        const it = state.items.find(x => x.id === m.itemId);
+        return `<tr>
+          <td>${escapeHtml(m.date)}</td>
+          <td>${m.type === 'IN' ? 'Masuk' : 'Keluar'}</td>
+          <td>${escapeHtml(it?.sku || '')}</td>
+          <td>${escapeHtml(it?.name || '-')}</td>
+          <td style="text-align:right;font-weight:700">${m.type === 'IN' ? '+' : '-'}${m.qty}</td>
+          <td>${escapeHtml(m.notes || '-')}</td>
+        </tr>`;
+      }).join('');
+
+      const docHtml = `<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <title>Rekap Stok & Mutasi Desember 2026 — WONDERTIAM</title>
+  <style>
+    @page { size: A4 portrait; margin: 12mm; }
+    body { font-family: Arial, Helvetica, sans-serif; color: #0f172a; margin: 0; padding: 12px; }
+    .hdr { border-bottom: 2px solid #0f766e; padding-bottom: 10px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: flex-end; }
+    h1 { margin: 0; font-size: 18px; }
+    .sub { font-size: 11px; color: #64748b; margin-top: 2px; }
+    .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
+    .kpi { border: 1px solid #cbd5e1; border-radius: 8px; padding: 8px; }
+    .kpi .lbl { font-size: 10px; color: #64748b; text-transform: uppercase; }
+    .kpi .val { font-size: 14px; font-weight: 700; margin-top: 2px; }
+    h2 { font-size: 13px; margin: 14px 0 6px; color: #0f766e; }
+    table { width: 100%; border-collapse: collapse; font-size: 9.5px; }
+    th, td { border: 1px solid #cbd5e1; padding: 4px 6px; }
+    th { background: #f1f5f9; text-align: left; }
+    tr { break-inside: avoid; }
+    .toolbar { margin-bottom: 10px; }
+    @media print { .toolbar { display: none; } body { padding: 0; } }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <button onclick="window.print()" style="padding:8px 14px;background:#0f766e;color:#fff;border:none;border-radius:6px;font-weight:700;cursor:pointer;">Cetak / Simpan PDF</button>
+  </div>
+  <div class="hdr">
+    <div>
+      <h1>Inventory bar WONDERTIAM</h1>
+      <div class="sub">Laporan Lengkap Stok &amp; Mutasi Bulan Desember (01–31 Desember 2026)</div>
+    </div>
+    <div class="sub">Total Transaksi: ${decMovs.length}</div>
+  </div>
+  <div class="kpis">
+    <div class="kpi"><div class="lbl">Total SKU</div><div class="val">${totalSku}</div></div>
+    <div class="kpi"><div class="lbl">Sisa Stok Akhir</div><div class="val">${totalUnits}</div></div>
+    <div class="kpi"><div class="lbl">Masuk Desember</div><div class="val">+${decIn}</div></div>
+    <div class="kpi"><div class="lbl">Keluar Desember</div><div class="val">-${decOut}</div></div>
+  </div>
+  <h2>Ringkasan Sisa Stok &amp; Akumulasi Desember (60 SKU)</h2>
+  <table>
+    <thead><tr><th>#</th><th>SKU</th><th>Nama Barang</th><th>Kategori</th><th style="text-align:right">Masuk</th><th style="text-align:right">Keluar</th><th style="text-align:right">Sisa Stok</th><th>Status</th></tr></thead>
+    <tbody>${stockRows}</tbody>
+  </table>
+  <h2>Semua Transaksi Keluar Masuk (01–31 Desember 2026)</h2>
+  <table>
+    <thead><tr><th>Tanggal</th><th>Tipe</th><th>SKU</th><th>Nama Barang</th><th style="text-align:right">Qty</th><th>Catatan</th></tr></thead>
+    <tbody>${movRows || '<tr><td colspan="6" style="text-align:center">Tidak ada transaksi pada bulan Desember.</td></tr>'}</tbody>
+  </table>
+</body>
+</html>`;
+
+      win.document.open();
+      win.document.write(docHtml);
+      win.document.close();
+      setTimeout(() => { try { win.print(); } catch (e) {} }, 350);
+    }
+
+    document.getElementById('btn-print').addEventListener('click', openDecemberPrintReport);
 
     ['dash-stock-search', 'dash-stock-filter'].forEach(id => {
       document.getElementById(id)?.addEventListener('input', renderDashStockGrid);
