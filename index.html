@@ -393,13 +393,18 @@
           <span id="cloud-sync-badge" class="text-xs px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 font-medium">Lokal</span>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-          <input id="sb-url" type="url" placeholder="https://xxxx.supabase.co" class="px-3 py-2 rounded-lg border border-slate-300 text-sm" />
-          <input id="sb-key" type="password" placeholder="Supabase anon key" class="px-3 py-2 rounded-lg border border-slate-300 text-sm" />
-          <div class="flex gap-2">
-            <button id="btn-sb-save" class="flex-1 px-3 py-2 rounded-lg bg-slate-900 text-white text-sm font-medium">Simpan</button>
-            <button id="btn-sb-pull" class="flex-1 px-3 py-2 rounded-lg bg-teal-700 text-white text-sm font-medium">Tarik</button>
-            <button id="btn-sb-push" class="flex-1 px-3 py-2 rounded-lg border border-teal-700 text-teal-700 text-sm font-medium">Kirim</button>
+          <input id="sb-url" type="url" placeholder="https://enfiyhqdcsuzmqzdmzjc.supabase.co" class="px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+          <input id="sb-key" type="text" placeholder="Supabase anon key" class="px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+          <div class="flex flex-wrap gap-2">
+            <button id="btn-sb-save" type="button" class="flex-1 px-3 py-2 rounded-lg bg-slate-900 text-white text-xs sm:text-sm font-medium">Simpan</button>
+            <button id="btn-sb-pull" type="button" class="flex-1 px-3 py-2 rounded-lg bg-teal-700 text-white text-xs sm:text-sm font-medium">Tarik</button>
+            <button id="btn-sb-push" type="button" class="flex-1 px-3 py-2 rounded-lg border border-teal-700 text-teal-700 text-xs sm:text-sm font-medium">Kirim</button>
           </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 pt-1">
+          <input id="sb-code" type="text" placeholder="Tempel Kode Koneksi Tim (untuk HP lain)" class="flex-1 min-w-[200px] px-3 py-1.5 rounded-lg border border-slate-300 text-xs" />
+          <button id="btn-sb-apply-code" type="button" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-medium">Pakai Kode</button>
+          <button id="btn-sb-copy-code" type="button" class="px-3 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-medium">Salin Kode Tim</button>
         </div>
       </div>
 
@@ -2699,11 +2704,46 @@
       }
     }
 
+    function cleanSbUrl(raw) {
+      return String(raw || '').trim().replace(/\/rest\/v1\/?$/i, '').replace(/\/+$/, '');
+    }
     document.getElementById('btn-sb-save')?.addEventListener('click', () => {
-      sbCfg = { url: (sbUrlEl?.value || '').trim().replace(/\/+$/, ''), key: (sbKeyEl?.value || '').trim() };
+      const cleanedUrl = cleanSbUrl(sbUrlEl?.value);
+      const cleanedKey = (sbKeyEl?.value || '').trim();
+      if (sbUrlEl) sbUrlEl.value = cleanedUrl;
+      if (!cleanedUrl || !cleanedKey) {
+        return showToast('Isi URL Supabase dan anon key terlebih dahulu.', 'error');
+      }
+      sbCfg = { url: cleanedUrl, key: cleanedKey };
       try { localStorage.setItem(SB_CFG_KEY, JSON.stringify(sbCfg)); } catch (e) {}
       refreshSbBadge();
       showToast('Konfigurasi Supabase disimpan.');
+    });
+    document.getElementById('btn-sb-copy-code')?.addEventListener('click', () => {
+      const cleanedUrl = cleanSbUrl(sbUrlEl?.value || sbCfg.url);
+      const cleanedKey = (sbKeyEl?.value || sbCfg.key || '').trim();
+      if (!cleanedUrl || !cleanedKey) return showToast('Simpan URL & anon key dulu.', 'error');
+      const token = btoa(unescape(encodeURIComponent(JSON.stringify({ url: cleanedUrl, key: cleanedKey }))));
+      const codeEl = document.getElementById('sb-code');
+      if (codeEl) codeEl.value = token;
+      if (navigator.clipboard?.writeText) navigator.clipboard.writeText(token).catch(() => {});
+      showToast('Kode Koneksi Tim disalin.');
+    });
+    document.getElementById('btn-sb-apply-code')?.addEventListener('click', () => {
+      const raw = (document.getElementById('sb-code')?.value || '').trim();
+      if (!raw) return showToast('Tempel Kode Koneksi Tim dulu.', 'error');
+      try {
+        const parsed = JSON.parse(decodeURIComponent(escape(atob(raw))));
+        if (!parsed.url || !parsed.key) throw new Error();
+        sbCfg = { url: cleanSbUrl(parsed.url), key: String(parsed.key).trim() };
+        if (sbUrlEl) sbUrlEl.value = sbCfg.url;
+        if (sbKeyEl) sbKeyEl.value = sbCfg.key;
+        try { localStorage.setItem(SB_CFG_KEY, JSON.stringify(sbCfg)); } catch (e) {}
+        refreshSbBadge();
+        showToast('Kode Koneksi Tim diterapkan.');
+      } catch (e) {
+        showToast('Kode Koneksi Tim tidak valid.', 'error');
+      }
     });
 
     document.getElementById('btn-sb-pull')?.addEventListener('click', async () => {
@@ -3387,7 +3427,7 @@
         ['SKU', 'Nama Barang', 'Kategori', 'Lokasi', 'Stok', 'Satuan', 'Min Stok', 'Harga HPP', 'Nilai Stok'],
         state.items.map(i => [i.sku, i.name, i.category, i.location, i.stock, i.unit, i.minStock, i.cost, i.stock * i.cost])
       );
-      downloadFile('stok_barang.csv', csv, 'text/csv;charset=utf-8;');
+      downloadFile('stok_barang.csv', '\uFEFF' + csv, 'text/csv;charset=utf-8;');
     });
 
     document.getElementById('btn-export-mov-csv').addEventListener('click', () => {
@@ -3398,7 +3438,7 @@
           return [m.date, m.type, it?.sku || '', it?.name || '', m.qty, m.party, m.ref, m.notes];
         })
       );
-      downloadFile('mutasi_barang.csv', csv, 'text/csv;charset=utf-8;');
+      downloadFile('mutasi_barang.csv', '\uFEFF' + csv, 'text/csv;charset=utf-8;');
     });
 
     document.getElementById('btn-export-json').addEventListener('click', () => {
