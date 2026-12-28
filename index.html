@@ -2621,6 +2621,7 @@
       if (!it) return;
       const phys = Math.max(0, Number(inp.value || 0));
       opnameCounts[itemId] = phys;
+      saveOpnameDraft();
       const row = inp.closest('tr');
       const diffCell = row?.children?.[4];
       if (diffCell) {
@@ -2662,6 +2663,7 @@
         showToast('Tidak ada selisih stok fisik yang perlu diupdate.');
         return;
       }
+      Object.keys(opnameCounts).forEach(k => delete opnameCounts[k]); saveOpnameDraft();
       saveState();
       showToast(`${updated} barang berhasil diupdate via Stok Opname.`);
       ['mov-date-from', 'mov-date-to'].forEach(id => {
@@ -2877,12 +2879,29 @@
       pendingConfirmCb = null;
       closeModal('modal-confirm');
     });
-    document.getElementById('btn-confirm-ok')?.addEventListener('click', () => {
-      const cb = pendingConfirmCb;
-      pendingConfirmCb = null;
-      closeModal('modal-confirm');
-      if (typeof cb === 'function') cb();
-    });
+    function bindConfirmButtons() {
+      const okBtn = document.getElementById('btn-confirm-ok');
+      const cancelBtn = document.getElementById('btn-confirm-cancel');
+      if (okBtn) {
+        const freshOk = okBtn.cloneNode(true);
+        okBtn.parentNode.replaceChild(freshOk, okBtn);
+        freshOk.addEventListener('click', () => {
+          const cb = pendingConfirmCb;
+          pendingConfirmCb = null;
+          closeModal('modal-confirm');
+          if (typeof cb === 'function') cb();
+        });
+      }
+      if (cancelBtn) {
+        const freshCancel = cancelBtn.cloneNode(true);
+        cancelBtn.parentNode.replaceChild(freshCancel, cancelBtn);
+        freshCancel.addEventListener('click', () => {
+          pendingConfirmCb = null;
+          closeModal('modal-confirm');
+        });
+      }
+    }
+    bindConfirmButtons();
 
     function recordAudit(detail) {
       try {
@@ -3244,7 +3263,13 @@
       document.getElementById('rep-total-out').textContent = totalOut.toLocaleString('id-ID') + ' unit';
     }
 
-    const opnameCounts = {};
+    const OPNAME_DRAFT_KEY = 'wondertiam_opname_draft_v1';
+    const opnameCounts = (() => {
+      try { return JSON.parse(localStorage.getItem(OPNAME_DRAFT_KEY) || '{}') || {}; } catch (e) { return {}; }
+    })();
+    function saveOpnameDraft() {
+      try { localStorage.setItem(OPNAME_DRAFT_KEY, JSON.stringify(opnameCounts)); } catch (e) {}
+    }
 
     function applyOpnameItem(itemId) {
       const it = state.items.find(i => i.id === itemId);
@@ -3265,6 +3290,7 @@
         date,
         notes: `Stok Opname (selisih ${diff > 0 ? '+' : ''}${diff} ${it.unit})`
       });
+      delete opnameCounts[itemId]; saveOpnameDraft();
       saveState();
       showToast(`Stok ${it.name} diupdate ke ${physical} ${it.unit}.`);
       renderAll();
@@ -3416,37 +3442,23 @@
       const action = btn.dataset.action;
       const item = state.items.find(i => String(i.id) === id);
       if (!item) return;
-      if (action === 'in') openMovementModal('IN', item.id);
-      else if (action === 'out') openMovementModal('OUT', item.id);
-      else if (action === 'edit') openItemModal(item);
-      else if (action === 'del') {
+      if (action === 'in') {
+        openMovementModal('IN', item.id);
+      } else if (action === 'out') {
+        openMovementModal('OUT', item.id);
+      } else if (action === 'edit') {
+        openItemModal(item);
+      } else if (action === 'del') {
         const targetId = String(item.id);
         const targetName = item.name;
         const targetSku = item.sku;
-        const doDelete = () => {
-          const idx = state.items.findIndex(i => String(i.id) === targetId);
-          if (idx !== -1) {
-            state.items.splice(idx, 1);
-          } else {
-            state.items = state.items.filter(i => !(i.sku === targetSku && i.name === targetName));
-          }
-          try { if (typeof recordAudit === 'function') recordAudit(`Hapus SKU ${targetSku} (${targetName})`); } catch (err) {}
-          saveState();
-          showToast('Barang dihapus dari master.');
-          renderAll();
-        };
-        const confirmModal = document.getElementById('modal-confirm');
-        const msgEl = document.getElementById('confirm-message');
-        const okBtn = document.getElementById('btn-confirm-ok');
-        const cancelBtn = document.getElementById('btn-confirm-cancel');
-        if (confirmModal && msgEl && okBtn && cancelBtn) {
-          pendingConfirmCb = doDelete;
-          document.getElementById('confirm-title').textContent = 'Hapus SKU Barang';
-          msgEl.textContent = `Yakin ingin menghapus "${targetName}" (${targetSku}) dari Master Barang?`;
-          confirmModal.classList.remove('hidden');
-        } else {
-          doDelete();
-        }
+        const idx = state.items.findIndex(i => String(i.id) === targetId);
+        if (idx !== -1) state.items.splice(idx, 1);
+        else state.items = state.items.filter(i => !(i.sku === targetSku && i.name === targetName));
+        try { if (typeof recordAudit === 'function') recordAudit(`Hapus SKU ${targetSku} (${targetName})`); } catch (err) {}
+        saveState();
+        showToast('Barang dihapus dari master.');
+        renderAll();
       }
     });
 
