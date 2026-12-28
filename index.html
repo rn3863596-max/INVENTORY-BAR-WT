@@ -3420,22 +3420,30 @@
       else if (action === 'out') openMovementModal('OUT', item.id);
       else if (action === 'edit') openItemModal(item);
       else if (action === 'del') {
-        const targetId = item.id;
+        const targetId = String(item.id);
         const targetName = item.name;
         const targetSku = item.sku;
         const doDelete = () => {
-          const beforeLen = state.items.length;
-          state.items = state.items.filter(i => String(i.id) !== String(targetId));
-          if (state.items.length === beforeLen) {
+          const idx = state.items.findIndex(i => String(i.id) === targetId);
+          if (idx !== -1) {
+            state.items.splice(idx, 1);
+          } else {
             state.items = state.items.filter(i => !(i.sku === targetSku && i.name === targetName));
           }
-          recordAudit(`Hapus SKU ${targetSku} (${targetName})`);
+          try { if (typeof recordAudit === 'function') recordAudit(`Hapus SKU ${targetSku} (${targetName})`); } catch (err) {}
           saveState();
           showToast('Barang dihapus dari master.');
           renderAll();
         };
-        if (typeof askConfirm === 'function') {
-          askConfirm('Hapus SKU Barang', `Yakin ingin menghapus "${targetName}" (${targetSku}) dari Master Barang?`, doDelete);
+        const confirmModal = document.getElementById('modal-confirm');
+        const msgEl = document.getElementById('confirm-message');
+        const okBtn = document.getElementById('btn-confirm-ok');
+        const cancelBtn = document.getElementById('btn-confirm-cancel');
+        if (confirmModal && msgEl && okBtn && cancelBtn) {
+          pendingConfirmCb = doDelete;
+          document.getElementById('confirm-title').textContent = 'Hapus SKU Barang';
+          msgEl.textContent = `Yakin ingin menghapus "${targetName}" (${targetSku}) dari Master Barang?`;
+          confirmModal.classList.remove('hidden');
         } else {
           doDelete();
         }
