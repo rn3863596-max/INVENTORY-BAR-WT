@@ -2609,8 +2609,18 @@
     document.getElementById('opname-table-body')?.addEventListener('input', e => {
       const inp = e.target.closest('input[data-opname-id]');
       if (!inp) return;
-      opnameCounts[inp.dataset.opnameId] = Math.max(0, Number(inp.value || 0));
-      renderOpname();
+      const itemId = inp.dataset.opnameId;
+      const it = state.items.find(x => x.id === itemId);
+      if (!it) return;
+      const phys = Math.max(0, Number(inp.value || 0));
+      opnameCounts[itemId] = phys;
+      const row = inp.closest('tr');
+      const diffCell = row?.children?.[4];
+      if (diffCell) {
+        const diff = phys - Number(it.stock || 0);
+        diffCell.textContent = (diff > 0 ? '+' : '') + diff;
+        diffCell.className = `py-2.5 px-2.5 sm:px-3.5 text-right font-semibold whitespace-nowrap tabular-nums ${diff > 0 ? 'text-emerald-700' : diff < 0 ? 'text-rose-700' : 'text-slate-500'}`;
+      }
     });
     document.getElementById('opname-table-body')?.addEventListener('click', e => {
       const btn = e.target.closest('button[data-opname-apply]');
