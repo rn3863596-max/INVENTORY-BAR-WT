@@ -2554,6 +2554,13 @@
         if (raw) {
           const parsed = JSON.parse(raw);
           if (Array.isArray(parsed.items) && Array.isArray(parsed.movements)) {
+            const seen = new Set();
+            parsed.items = parsed.items.map((it, idx) => {
+              let nid = String(it.id || ('itm-' + (idx + 1)));
+              while (seen.has(nid)) nid = nid + '-dup-' + idx;
+              seen.add(nid);
+              return { ...it, id: nid };
+            });
             return parsed;
           }
         }
@@ -3405,21 +3412,33 @@
     document.getElementById('items-table-body').addEventListener('click', e => {
       const btn = e.target.closest('button[data-action]');
       if (!btn) return;
-      const id = btn.dataset.id;
+      const id = String(btn.dataset.id || '');
       const action = btn.dataset.action;
-      const item = state.items.find(i => i.id === id);
+      const item = state.items.find(i => String(i.id) === id);
       if (!item) return;
-      if (action === 'in') openMovementModal('IN', id);
-      else if (action === 'out') openMovementModal('OUT', id);
+      if (action === 'in') openMovementModal('IN', item.id);
+      else if (action === 'out') openMovementModal('OUT', item.id);
       else if (action === 'edit') openItemModal(item);
       else if (action === 'del') {
-        askConfirm('Hapus SKU Barang', `Yakin ingin menghapus "${item.name}" (${item.sku}) dari Master Barang?`, () => {
-          state.items = state.items.filter(i => i.id !== id);
-          recordAudit(`Hapus SKU ${item.sku} (${item.name})`);
+        const targetId = item.id;
+        const targetName = item.name;
+        const targetSku = item.sku;
+        const doDelete = () => {
+          const beforeLen = state.items.length;
+          state.items = state.items.filter(i => String(i.id) !== String(targetId));
+          if (state.items.length === beforeLen) {
+            state.items = state.items.filter(i => !(i.sku === targetSku && i.name === targetName));
+          }
+          recordAudit(`Hapus SKU ${targetSku} (${targetName})`);
           saveState();
           showToast('Barang dihapus dari master.');
           renderAll();
-        });
+        };
+        if (typeof askConfirm === 'function') {
+          askConfirm('Hapus SKU Barang', `Yakin ingin menghapus "${targetName}" (${targetSku}) dari Master Barang?`, doDelete);
+        } else {
+          doDelete();
+        }
       }
     });
 
