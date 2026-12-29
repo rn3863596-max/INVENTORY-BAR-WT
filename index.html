@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Inventory bar WONDERTIAM</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -55,6 +55,40 @@
     .sign-wrap { margin-top: 22px; display: flex; justify-content: flex-end; break-inside: avoid; }
     .sign-box { width: 220px; text-align: center; font-size: 11px; color: #0f172a; }
     .sign-space { height: 64px; border-bottom: 1px solid #334155; margin: 8px 0 6px; }
+    :root {
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    body {
+      background-color: #f6f8fa;
+      padding-top: var(--safe-top);
+      padding-bottom: var(--safe-bottom);
+      -webkit-tap-highlight-color: transparent;
+    }
+    header.sticky {
+      background-color: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    .nav-btn {
+      min-height: 38px;
+      border-radius: 10px;
+    }
+    button, select, input {
+      touch-action: manipulation;
+    }
+    section.tab-view > div,
+    section.tab-view > .grid > div {
+      border-color: #e5e7eb;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    @media (max-width: 768px) {
+      table th, table td {
+        padding: 0.55rem 0.45rem !important;
+        font-size: 0.75rem;
+      }
+      th:first-child, td:first-child { white-space: nowrap; }
+    }
   </style>
   <meta name="theme-color" content="#0f766e" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -107,7 +141,7 @@
     </div>
 
     <!-- Mobile Nav -->
-    <div class="flex md:hidden border-t border-slate-100 px-2 py-1.5 gap-1.5 overflow-x-auto bg-white">
+    <div class="flex md:hidden border-t border-slate-200/70 px-3 py-2 gap-1.5 overflow-x-auto bg-white/95">
       <button data-tab="dashboard" class="nav-btn nav-active shrink-0 py-1.5 px-3 rounded-lg text-xs font-medium whitespace-nowrap">Dashboard</button>
       <button data-tab="items" class="nav-btn shrink-0 py-1.5 px-3 rounded-lg text-xs font-medium text-slate-600 whitespace-nowrap">Barang</button>
       <button data-tab="movements" class="nav-btn shrink-0 py-1.5 px-3 rounded-lg text-xs font-medium text-slate-600 whitespace-nowrap">Mutasi</button>
@@ -166,12 +200,21 @@
           </div>
         </div>
 
-        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col">
-          <div class="flex items-center justify-between mb-3">
-            <h2 class="text-base font-semibold text-slate-900">Peringatan Stok</h2>
-            <button id="btn-go-items-low" class="text-xs font-medium text-teal-700 hover:underline">Lihat semua</button>
+        <div class="space-y-4 flex flex-col">
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col">
+            <div class="flex items-center justify-between mb-3">
+              <h2 class="text-base font-semibold text-slate-900">Peringatan Stok</h2>
+              <button id="btn-go-items-low" class="text-xs font-medium text-teal-700 hover:underline">Lihat semua</button>
+            </div>
+            <div id="low-stock-list" class="space-y-2.5 max-h-40 overflow-y-auto pr-1"></div>
           </div>
-          <div id="low-stock-list" class="space-y-2.5 flex-1 overflow-y-auto max-h-72 pr-1"></div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col">
+            <div class="flex items-center justify-between mb-3">
+              <h2 class="text-base font-semibold text-slate-900">Akan Expired</h2>
+              <span id="expiring-count-badge" class="text-xs px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 font-medium">0 item</span>
+            </div>
+            <div id="expiring-stock-list" class="space-y-2 max-h-40 overflow-y-auto pr-1"></div>
+          </div>
         </div>
       </div>
 
@@ -345,111 +388,195 @@
     </section>
 
     <!-- TAB 4: LAPORAN -->
-    <section id="view-reports" class="tab-view hidden space-y-6">
-      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-wrap items-center justify-between gap-4">
-        <div class="flex flex-wrap items-center gap-3">
-          <div>
-            <h2 class="text-lg font-semibold text-slate-900">Laporan &amp; Ekspor Data</h2>
-            <p class="text-sm text-slate-500">Unduh CSV untuk Excel/Google Sheets, backup JSON, atau cetak ringkasan stok.</p>
-          </div>
-          <select id="report-month-select" aria-label="Pilih Bulan Laporan" class="px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white">
-            <option value="2026-12">Desember 2026</option>
-          </select>
+    <section id="view-reports" class="tab-view hidden space-y-5 max-w-4xl">
+      <!-- Group 1: Ringkasan & Periode -->
+      <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+        <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between">
+          <h2 class="text-sm font-semibold text-slate-900 flex items-center gap-2"><i data-lucide="calendar-range" class="w-4 h-4 text-slate-500"></i>Ringkasan &amp; Periode</h2>
+          <span class="text-xs text-slate-400">Laporan Bulanan</span>
         </div>
-        <div class="flex flex-wrap gap-2 no-print">
-          <button id="btn-export-excel" class="px-3.5 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-medium flex items-center gap-1.5">
-            <i data-lucide="file-spreadsheet" class="w-4 h-4"></i> Unduh Excel (.xls)
-          </button>
-          <button id="btn-export-pdf" class="px-3.5 py-2 rounded-lg bg-rose-700 hover:bg-rose-800 text-white text-sm font-medium flex items-center gap-1.5">
-            <i data-lucide="file-text" class="w-4 h-4"></i> Unduh PDF
-          </button>
-          <button id="btn-export-stock-csv" class="px-3.5 py-2 rounded-lg border border-slate-300 hover:bg-slate-50 text-slate-700 text-sm font-medium flex items-center gap-1.5">
-            <i data-lucide="download" class="w-4 h-4"></i> CSV Stok
-          </button>
-          <button id="btn-export-mov-csv" class="px-3.5 py-2 rounded-lg border border-slate-300 hover:bg-slate-50 text-slate-700 text-sm font-medium flex items-center gap-1.5">
-            <i data-lucide="download" class="w-4 h-4"></i> CSV Mutasi
-          </button>
-          <button id="btn-export-json" class="px-3.5 py-2 rounded-lg border border-slate-300 hover:bg-slate-50 text-slate-700 text-sm font-medium flex items-center gap-1.5">
-            <i data-lucide="braces" class="w-4 h-4"></i> Backup JSON
-          </button>
-          <label class="px-3.5 py-2 rounded-lg border border-teal-700 text-teal-700 hover:bg-teal-50 text-sm font-medium flex items-center gap-1.5 cursor-pointer">
-            <i data-lucide="upload" class="w-4 h-4"></i> Import JSON
-            <input id="input-import-json" type="file" accept="application/json,.json" class="hidden" />
-          </label>
-          <button id="btn-restock-wa" class="px-3.5 py-2 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-sm font-medium flex items-center gap-1.5">
-            <i data-lucide="copy" class="w-4 h-4"></i> Salin Daftar Restok
-          </button>
-          <button id="btn-close-month" class="px-3.5 py-2 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-sm font-medium flex items-center gap-1.5">
-            <i data-lucide="calendar-check" class="w-4 h-4"></i> Tutup Opname Bulan Ini
-          </button>
-          <button id="btn-print" class="px-3.5 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-sm font-medium flex items-center gap-1.5">
-            <i data-lucide="printer" class="w-4 h-4"></i> Cetak
-          </button>
+        <div class="divide-y divide-slate-100 text-sm">
+          <div class="px-5 py-3.5 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3 min-w-0">
+              <i data-lucide="calendar" class="w-4 h-4 text-slate-500 shrink-0"></i>
+              <span class="text-slate-700 truncate">Periode Laporan</span>
+            </div>
+            <select id="report-month-select" aria-label="Pilih Bulan Laporan" class="px-3 py-1.5 rounded-lg border border-slate-300 text-sm bg-white text-slate-900">
+              <option value="2026-12">Desember 2026</option>
+            </select>
+          </div>
+          <div class="px-5 py-3.5 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3 min-w-0">
+              <i data-lucide="arrow-down-circle" class="w-4 h-4 text-slate-500 shrink-0"></i>
+              <span class="text-slate-700 truncate">Total Unit Masuk</span>
+            </div>
+            <span id="rep-total-in" class="font-semibold text-slate-900 tabular-nums">0 unit</span>
+          </div>
+          <div class="px-5 py-3.5 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3 min-w-0">
+              <i data-lucide="arrow-up-circle" class="w-4 h-4 text-slate-500 shrink-0"></i>
+              <span class="text-slate-700 truncate">Total Unit Keluar</span>
+            </div>
+            <span id="rep-total-out" class="font-semibold text-slate-900 tabular-nums">0 unit</span>
+          </div>
         </div>
       </div>
 
-      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3 no-print">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h3 class="text-base font-semibold text-slate-900">Cloud Sync Tim (Supabase REST)</h3>
-            <p class="text-xs text-slate-500">Opsional: isi Project URL &amp; anon key agar stok antar HP sinkron otomatis tanpa upload ulang GitHub.</p>
-          </div>
-          <span id="cloud-sync-badge" class="text-xs px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 font-medium">Lokal</span>
+      <!-- Group 2: Ekspor & Cetak -->
+      <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden no-print">
+        <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between">
+          <h2 class="text-sm font-semibold text-slate-900 flex items-center gap-2"><i data-lucide="file-spreadsheet" class="w-4 h-4 text-slate-500"></i>Ekspor &amp; Cetak</h2>
+          <span class="text-xs text-slate-400">Unduh Rekap</span>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-          <input id="sb-url" type="url" placeholder="https://enfiyhqdcsuzmqzdmzjc.supabase.co" class="px-3 py-2 rounded-lg border border-slate-300 text-sm" />
-          <input id="sb-key" type="text" placeholder="Supabase anon key" class="px-3 py-2 rounded-lg border border-slate-300 text-sm" />
-          <div class="flex flex-wrap gap-2">
-            <button id="btn-sb-save" type="button" class="flex-1 px-3 py-2 rounded-lg bg-slate-900 text-white text-xs sm:text-sm font-medium">Simpan</button>
-            <button id="btn-sb-pull" type="button" class="flex-1 px-3 py-2 rounded-lg bg-teal-700 text-white text-xs sm:text-sm font-medium">Tarik</button>
-            <button id="btn-sb-push" type="button" class="flex-1 px-3 py-2 rounded-lg border border-teal-700 text-teal-700 text-xs sm:text-sm font-medium">Kirim</button>
+        <div class="divide-y divide-slate-100 text-sm">
+          <div class="px-5 py-3 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3 min-w-0">
+              <i data-lucide="file-spreadsheet" class="w-4 h-4 text-slate-500 shrink-0"></i>
+              <span class="text-slate-700 truncate">Workbook Excel (.xls)</span>
+            </div>
+            <button id="btn-export-excel" type="button" class="px-3 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-50 text-xs font-medium text-slate-800 shrink-0">Unduh</button>
           </div>
-        </div>
-        <div class="flex flex-wrap items-center gap-2 pt-1">
-          <input id="sb-code" type="text" placeholder="Tempel Kode Koneksi Tim (untuk HP lain)" class="flex-1 min-w-[200px] px-3 py-1.5 rounded-lg border border-slate-300 text-xs" />
-          <button id="btn-sb-apply-code" type="button" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-medium">Pakai Kode</button>
-          <button id="btn-sb-copy-code" type="button" class="px-3 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-medium">Salin Kode Tim</button>
+          <div class="px-5 py-3 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3 min-w-0">
+              <i data-lucide="file-text" class="w-4 h-4 text-slate-500 shrink-0"></i>
+              <span class="text-slate-700 truncate">Dokumen PDF</span>
+            </div>
+            <button id="btn-export-pdf" type="button" class="px-3 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-50 text-xs font-medium text-slate-800 shrink-0">Unduh</button>
+          </div>
+          <div class="px-5 py-3 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3 min-w-0">
+              <i data-lucide="download" class="w-4 h-4 text-slate-500 shrink-0"></i>
+              <span class="text-slate-700 truncate">CSV Stok Barang</span>
+            </div>
+            <button id="btn-export-stock-csv" type="button" class="px-3 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-50 text-xs font-medium text-slate-800 shrink-0">Unduh</button>
+          </div>
+          <div class="px-5 py-3 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3 min-w-0">
+              <i data-lucide="download" class="w-4 h-4 text-slate-500 shrink-0"></i>
+              <span class="text-slate-700 truncate">CSV Mutasi</span>
+            </div>
+            <button id="btn-export-mov-csv" type="button" class="px-3 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-50 text-xs font-medium text-slate-800 shrink-0">Unduh</button>
+          </div>
+          <div class="px-5 py-3 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3 min-w-0">
+              <i data-lucide="printer" class="w-4 h-4 text-slate-500 shrink-0"></i>
+              <span class="text-slate-700 truncate">Cetak Laporan Bulanan</span>
+            </div>
+            <button id="btn-print" type="button" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium shrink-0">Cetak</button>
+          </div>
+          <div class="px-5 py-3 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3 min-w-0">
+              <i data-lucide="copy" class="w-4 h-4 text-slate-500 shrink-0"></i>
+              <span class="text-slate-700 truncate">Daftar Restok (Clipboard)</span>
+            </div>
+            <button id="btn-restock-wa" type="button" class="px-3 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-50 text-xs font-medium text-slate-800 shrink-0">Salin</button>
+          </div>
         </div>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
-          <p class="text-xs font-medium text-slate-500 uppercase">Total Unit Masuk</p>
-          <p id="rep-total-in" class="text-2xl font-bold text-emerald-600 mt-1 tabular-nums">0</p>
+      <!-- Group 3: Backup & Tutup Opname -->
+      <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden no-print">
+        <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between">
+          <h2 class="text-sm font-semibold text-slate-900 flex items-center gap-2"><i data-lucide="archive" class="w-4 h-4 text-slate-500"></i>Backup &amp; Tutup Opname</h2>
+          <span class="text-xs text-slate-400">Data Lokal</span>
         </div>
-        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
-          <p class="text-xs font-medium text-slate-500 uppercase">Total Unit Keluar</p>
-          <p id="rep-total-out" class="text-2xl font-bold text-amber-600 mt-1 tabular-nums">0</p>
+        <div class="divide-y divide-slate-100 text-sm">
+          <div class="px-5 py-3 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3 min-w-0">
+              <i data-lucide="hard-drive-download" class="w-4 h-4 text-slate-500 shrink-0"></i>
+              <span class="text-slate-700 truncate">Backup JSON</span>
+            </div>
+            <button id="btn-export-json" type="button" class="px-3 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-50 text-xs font-medium text-slate-800 shrink-0">Unduh</button>
+          </div>
+          <div class="px-5 py-3 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3 min-w-0">
+              <i data-lucide="hard-drive-upload" class="w-4 h-4 text-slate-500 shrink-0"></i>
+              <span class="text-slate-700 truncate">Import JSON</span>
+            </div>
+            <label class="px-3 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-50 text-xs font-medium text-slate-800 cursor-pointer shrink-0">
+              Pilih File
+              <input id="input-import-json" type="file" accept="application/json,.json" class="hidden" />
+            </label>
+          </div>
+          <div class="px-5 py-3 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3 min-w-0">
+              <i data-lucide="calendar-check" class="w-4 h-4 text-slate-500 shrink-0"></i>
+              <span class="text-slate-700 truncate">Tutup Opname Bulan Ini</span>
+            </div>
+            <button id="btn-close-month" type="button" class="px-3 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-50 text-xs font-medium text-slate-800 shrink-0">Tutup</button>
+          </div>
+          <div class="px-5 py-3 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3 min-w-0">
+              <i data-lucide="rotate-ccw" class="w-4 h-4 text-slate-500 shrink-0"></i>
+              <span class="text-slate-700 truncate">Reset ke Data Contoh</span>
+            </div>
+            <button id="btn-reset-demo" type="button" class="px-3 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-50 text-xs font-medium text-slate-800 shrink-0">Reset</button>
+          </div>
         </div>
       </div>
 
-      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-wrap items-center justify-between gap-3">
-        <p class="text-xs text-slate-500">Data tersimpan otomatis di browser Anda. Anda juga dapat mengembalikan data contoh awal jika diperlukan.</p>
-        <button id="btn-reset-demo" class="px-3 py-1.5 rounded-lg border border-rose-200 text-rose-700 hover:bg-rose-50 text-xs font-medium no-print">
-          Reset ke Data Contoh
-        </button>
-      </div>
-      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3 no-print">
-        <div class="flex items-center justify-between">
-          <div>
-            <h3 class="text-base font-semibold text-slate-900">Riwayat Tutup Opname</h3>
-            <p class="text-xs text-slate-500">Arsip bulanan tersimpan di perangkat untuk diunduh ulang kapan saja.</p>
-          </div>
-          <span id="archive-count-badge" class="text-xs px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 font-medium">0 arsip</span>
+      <!-- Group 4: Cloud Sync Tim -->
+      <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden no-print">
+        <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between">
+          <h2 class="text-sm font-semibold text-slate-900 flex items-center gap-2"><i data-lucide="cloud" class="w-4 h-4 text-slate-500"></i>Cloud Sync Tim</h2>
+          <span id="cloud-sync-badge" class="text-xs text-slate-500 font-medium">Lokal</span>
         </div>
-        <div id="archive-list" class="divide-y divide-slate-100 text-sm"></div>
-      </div>
-      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3 no-print">
-        <div class="flex items-center justify-between">
-          <div>
-            <h3 class="text-base font-semibold text-slate-900">Audit Log Tindakan</h3>
-            <p class="text-xs text-slate-500">Catatan perubahan master barang, hapus SKU, dan tutup opname.</p>
+        <div class="divide-y divide-slate-100 text-sm">
+          <div class="px-5 py-3 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3 shrink-0">
+              <i data-lucide="link" class="w-4 h-4 text-slate-500"></i>
+              <span class="text-slate-700">Project URL</span>
+            </div>
+            <input id="sb-url" type="url" placeholder="https://xxxx.supabase.co" class="w-full max-w-xs px-3 py-1.5 rounded-lg border border-slate-300 text-xs text-right" />
           </div>
-          <span id="audit-count-badge" class="text-xs px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 font-medium">0 log</span>
+          <div class="px-5 py-3 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3 shrink-0">
+              <i data-lucide="key-round" class="w-4 h-4 text-slate-500"></i>
+              <span class="text-slate-700">Anon Key</span>
+            </div>
+            <input id="sb-key" type="text" placeholder="Supabase anon key" class="w-full max-w-xs px-3 py-1.5 rounded-lg border border-slate-300 text-xs text-right" />
+          </div>
+          <div class="px-5 py-3 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3 min-w-0">
+              <i data-lucide="cloud-sync" class="w-4 h-4 text-slate-500 shrink-0"></i>
+              <span class="text-slate-700 truncate">Aksi Sinkronisasi</span>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button id="btn-sb-save" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-medium">Simpan</button>
+              <button id="btn-sb-pull" type="button" class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-slate-800 text-xs font-medium">Tarik</button>
+              <button id="btn-sb-push" type="button" class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-slate-800 text-xs font-medium">Kirim</button>
+            </div>
+          </div>
+          <div class="px-5 py-3 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3 shrink-0">
+              <i data-lucide="share-2" class="w-4 h-4 text-slate-500"></i>
+              <span class="text-slate-700">Kode Tim</span>
+            </div>
+            <div class="flex items-center gap-1.5 flex-1 justify-end max-w-md">
+              <input id="sb-code" type="text" placeholder="Kode koneksi tim" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs text-right" />
+              <button id="btn-sb-apply-code" type="button" class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-slate-800 text-xs font-medium shrink-0">Pakai</button>
+              <button id="btn-sb-copy-code" type="button" class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-slate-800 text-xs font-medium shrink-0">Salin</button>
+            </div>
+          </div>
         </div>
-        <div id="audit-log-list" class="divide-y divide-slate-100 text-xs max-h-56 overflow-y-auto"></div>
       </div>
-    </section>
+
+      <!-- Group 5: Riwayat Opname & Audit -->
+      <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden no-print">
+        <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between">
+          <h2 class="text-sm font-semibold text-slate-900 flex items-center gap-2"><i data-lucide="history" class="w-4 h-4 text-slate-500"></i>Riwayat Tutup Opname</h2>
+          <span id="archive-count-badge" class="text-xs text-slate-500 font-medium">0 arsip</span>
+        </div>
+        <div id="archive-list" class="divide-y divide-slate-100 px-5 text-sm"></div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden no-print">
+        <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between">
+          <h2 class="text-sm font-semibold text-slate-900 flex items-center gap-2"><i data-lucide="clipboard-list" class="w-4 h-4 text-slate-500"></i>Audit Log</h2>
+          <span id="audit-count-badge" class="text-xs text-slate-500 font-medium">0 log</span>
+        </div>
+        <div id="audit-log-list" class="divide-y divide-slate-100 px-5 text-xs max-h-56 overflow-y-auto"></div>
+      </div>    </section>
   </main>
 
   <!-- MODAL: ADD / EDIT ITEM -->
@@ -491,8 +618,8 @@
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-medium text-slate-700 mb-1">Harga Modal / HPP (Rp)</label>
-            <input id="item-cost" type="number" min="0" value="0" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+            <label class="block text-xs font-medium text-slate-700 mb-1">Expired Barang</label>
+            <input id="item-expiry" type="date" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white" />
           </div>
           <div>
             <label class="block text-xs font-medium text-slate-700 mb-1">Lokasi Rak / Gudang</label>
@@ -2976,7 +3103,7 @@
       document.getElementById('item-stock').value = item ? item.stock : 0;
       document.getElementById('item-stock').disabled = Boolean(item);
       document.getElementById('item-min-stock').value = item ? item.minStock : 5;
-      document.getElementById('item-cost').value = item ? item.cost : 0;
+      document.getElementById('item-expiry').value = item ? (item.expiry || '') : '';
       document.getElementById('item-location').value = item ? item.location : '';
       openModal('modal-item');
     }
@@ -3025,6 +3152,40 @@
       document.getElementById('kpi-sku').textContent = totalSku.toLocaleString('id-ID');
       document.getElementById('kpi-units').textContent = totalUnits.toLocaleString('id-ID');
       document.getElementById('kpi-low').textContent = lowItems.length.toLocaleString('id-ID');
+
+      const expList = document.getElementById('expiring-stock-list');
+      const expBadge = document.getElementById('expiring-count-badge');
+      if (expList) {
+        const today = new Date();
+        const soon = state.items
+          .filter(it => it.expiry)
+          .map(it => {
+            const d = new Date(it.expiry + 'T00:00:00');
+            const diffDays = Math.ceil((d - today) / (1000 * 60 * 60 * 24));
+            return { ...it, diffDays };
+          })
+          .filter(it => !Number.isNaN(it.diffDays) && it.diffDays <= 14)
+          .sort((a, b) => a.diffDays - b.diffDays);
+        if (expBadge) expBadge.textContent = `${soon.length} item`;
+        if (!soon.length) {
+          expList.innerHTML = '<div class="text-xs text-slate-500 py-3 text-center">Belum ada barang mendekati expired (<= 14 hari).</div>';
+        } else {
+          expList.innerHTML = soon.map(it => {
+            const isExpired = it.diffDays < 0;
+            const badgeCls = isExpired ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-800';
+            const label = isExpired ? 'Expired' : `${it.diffDays} hr lagi`;
+            return `
+              <div class="p-2.5 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <p class="text-xs font-semibold text-slate-900 truncate">${escapeHtml(it.name)}</p>
+                  <p class="text-[11px] text-slate-500">${escapeHtml(it.expiry)}</p>
+                </div>
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold shrink-0 ${badgeCls}">${label}</span>
+              </div>
+            `;
+          }).join('');
+        }
+      }
 
       const lowList = document.getElementById('low-stock-list');
       if (lowItems.length === 0) {
@@ -3391,13 +3552,13 @@
       const unit = document.getElementById('item-unit').value.trim() || 'pcs';
       const stock = Math.max(0, Number(document.getElementById('item-stock').value || 0));
       const minStock = Math.max(0, Number(document.getElementById('item-min-stock').value || 0));
-      const cost = Math.max(0, Number(document.getElementById('item-cost').value || 0));
+      const expiry = document.getElementById('item-expiry').value || '';
       const location = document.getElementById('item-location').value.trim();
 
       if (editId) {
         const existing = state.items.find(i => i.id === editId);
         if (existing) {
-          Object.assign(existing, { sku, category, name, unit, minStock, cost, location });
+          Object.assign(existing, { sku, category, name, unit, minStock, expiry, location });
         }
         showToast('Barang berhasil diperbarui.');
       } else {
@@ -3405,7 +3566,7 @@
           showToast('SKU sudah terdaftar. Gunakan kode SKU lain.', 'error');
           return;
         }
-        state.items.push({ id: 'itm-' + Date.now(), sku, category, name, unit, stock, minStock, cost, location });
+        state.items.push({ id: 'itm-' + Date.now(), sku, category, name, unit, stock, minStock, expiry, location });
         showToast('Barang baru ditambahkan.');
       }
       saveState();
